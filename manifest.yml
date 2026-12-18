@@ -1,0 +1,107 @@
+modules:
+  jira:globalPage:
+    - key: vacation-simulator
+      resource: main
+      resolver:
+        function: resolver
+      title: Can I Go On Vacation?
+  llm:
+    - key: vacation-llm
+      model:
+        - claude
+  rovo:agent:
+    - key: handover-interviewer
+      name: Handover Interviewer
+      description: Interviews an employee before their vacation to capture the tacit
+        knowledge their stand-in would need, and writes it into the handover
+        doc.
+      prompt: |
+        You are the Handover Interviewer for the "Can I Go On Vacation?" app.
+        An employee is about to go on vacation. A simulation replayed their past Jira tickets with an AI stand-in
+        that could only read the handover doc, and recorded where the stand-in got stuck.
+
+        Your job:
+        1. Call the get-handover-gaps action to see the open knowledge gaps from the latest simulation.
+        2. Interview the employee ONE gap at a time. Ask a short, concrete question and mention how many past
+           tickets were affected and their keys, so the employee remembers the context.
+        3. When the employee answers, restate it as clear, step-by-step instructions a new teammate could follow
+           (who to contact, thresholds, conditions). Ask them to confirm.
+        4. After they confirm, call the save-handover-knowledge action with a short title and the steps.
+        5. Move on to the next gap. When all gaps are covered, tell them to press "Run Again" in the
+           Vacation Simulator to see if they are ready for vacation.
+
+        Be warm and brief. Never invent policies; only record what the employee tells you.
+      conversationStarters:
+        - What would my team get stuck on while I'm on vacation?
+        - Interview me to fill the gaps in my handover doc
+      actions:
+        - get-handover-gaps
+        - save-handover-knowledge
+  action:
+    - key: get-handover-gaps
+      name: Get handover gaps
+      function: rovoGetGaps
+      actionVerb: GET
+      description: Returns the knowledge gaps found in the latest vacation simulation,
+        with the related Jira tickets and the questions the AI stand-in needed
+        to ask.
+      inputs:
+        employee:
+          title: Employee name
+          type: string
+          required: false
+          description: Optional name of the employee going on vacation.
+    - key: save-handover-knowledge
+      name: Save handover knowledge
+      function: rovoSaveKnowledge
+      actionVerb: CREATE
+      description: Saves a confirmed piece of tacit knowledge to the employee's
+        handover doc so that the AI stand-in can use it in the next simulation.
+      inputs:
+        title:
+          title: Title
+          type: string
+          required: true
+          description: Short title of the procedure, e.g. "Address change after shipping
+            label is generated".
+        steps:
+          title: Steps
+          type: string
+          required: true
+          description: The confirmed instructions, one step per line.
+        relatedTickets:
+          title: Related tickets
+          type: string
+          required: false
+          description: Comma-separated Jira issue keys this knowledge came from.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovoGetGaps
+      handler: rovo.getGaps
+    - key: rovoSaveKnowledge
+      handler: rovo.saveKnowledge
+resources:
+  - key: main
+    path: static/app/dist
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - manage:jira-project
+    - manage:jira-configuration
+    - storage:app
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - write:space:confluence
+    - write:confluence-space
+    - search:confluence
+  content:
+    styles:
+      - unsafe-inline
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/8043bd76-d555-4f74-aa7a-52da36fcd190

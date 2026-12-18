@@ -1,0 +1,19 @@
+{
+  "name": "can-i-go-on-vacation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Forge app: a vacation fire drill that replays your past Jira tickets with an AI stand-in to find gaps in your handover doc.",
+  "license": "MIT",
+  "scripts": {
+    "build:ui": "npm --prefix static/app run build",
+    "lint": "forge lint",
+    "deploy": "npm run build:ui && forge deploy",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.1",
+    "@forge/kvs": "^2.1.5",
+    "@forge/llm": "^1.1.2",
+    "@forge/resolver": "^2.0.2"
+  }
+}
