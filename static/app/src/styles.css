@@ -816,6 +816,13 @@ input[type='text']:focus {
 .draft h4 {
   margin: 0 0 6px;
 }
+.hint-box {
+  margin-top: 10px;
+  background: var(--amber-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-weight: 700;
+}
 .saved-badge {
   display: inline-flex;
   gap: 6px;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { call, callWithRetry, openJiraIssue } from './api';
+import { call, callWithRetry, openJiraIssue, openUrl } from './api';
 import { ErrorBox } from './components';
 
 function QuestionCard({ q, employeeId, person, onSaved }) {
@@ -20,8 +20,14 @@ function QuestionCard({ q, employeeId, person, onSaved }) {
         answer,
         relatedTickets: q.relatedTickets,
       });
-      setDraft(d);
-      setStepsText(d.steps.join('\n'));
+      if (d.insufficient) {
+        setError(
+          `That answer doesn't say what to do yet (${d.reason}) Add who to contact, limits or steps.`
+        );
+      } else {
+        setDraft(d);
+        setStepsText(d.steps.join('\n'));
+      }
     } catch (e) {
       setError(e.message);
     }
@@ -72,7 +78,7 @@ function QuestionCard({ q, employeeId, person, onSaved }) {
       ) : (
         <>
           <textarea
-            rows={3}
+            rows={answer.length > 200 ? 5 : 3}
             placeholder={`Answer like you'd explain it to a colleague, ${person.name.split(' ')[0]}…`}
             value={answer}
             onChange={(e) => setAnswer(e.target.value)}
@@ -109,7 +115,7 @@ function QuestionCard({ q, employeeId, person, onSaved }) {
           )}
         </>
       )}
-      <ErrorBox error={error} />
+      {error && <div className="hint-box">{error}</div>}
     </div>
   );
 }
@@ -150,6 +156,19 @@ export default function Interview({ employeeId, person, onRunAgain }) {
           questions one by one and saves your answers to the same handover doc.
         </div>
       </div>
+
+      {data?.answersPage?.url && (
+        <div className="rovo-hint">
+          <span className="big">🎭</span>
+          <div>
+            <b>Testing the demo? You play {first}.</b> {first}'s answers are on the Confluence page{' '}
+            <span className="chip link" onClick={() => openUrl(data.answersPage.url)}>
+              📄 {first}'s Interview Answers
+            </span>{' '}
+            — copy the one that matches each question.
+          </div>
+        </div>
+      )}
 
       <ErrorBox error={error} onRetry={() => load()} />
       {!data && !error && (

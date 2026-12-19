@@ -4,7 +4,14 @@ import { listEmployees, employeeStats, listTasks, getTicket } from './lib/jira';
 import { getHandover, saveKnowledge, searchPages, setHandoverPage, restorePage } from './lib/handover';
 import { solveTask, judgeTask, buildInterview, draftKnowledge } from './lib/sim';
 import { getRuns, saveRun, updateRun, getKnowledge, clearEmployee, setGlobal } from './lib/store';
-import { setupDemo, createDemoTicket, getDemoState } from './demo/setup';
+import { setupDemo, createDemoTicket, getDemoState, getAnswersPage } from './demo/setup';
+import { HANDOVER_HTML } from './demo/data';
+
+/** For the demo persona, the Confluence page with Alex's answers, so testers can role-play Alex. */
+async function answersPageFor(employeeId) {
+  if (employeeId !== DEMO_ID) return null;
+  return getAnswersPage();
+}
 
 const resolver = new Resolver();
 
@@ -151,7 +158,7 @@ define('getInterview', async ({ employeeId, refresh }) => {
   const runs = (await getRuns(employeeId)).filter((r) => r.status === 'done');
   const run = runs[runs.length - 1];
   if (!run) return { runId: null, questions: [] };
-  if (run.interview && !refresh) return { runId: run.id, questions: run.interview };
+  if (run.interview && !refresh) return { runId: run.id, questions: run.interview, answersPage: await answersPageFor(employeeId) };
   const failures = run.results
     .filter((r) => r.status === 'call' || r.status === 'wrong')
     .map((r) => ({
@@ -164,7 +171,7 @@ define('getInterview', async ({ employeeId, refresh }) => {
   const [person, knowledge] = await Promise.all([personFor(employeeId), getKnowledge(employeeId)]);
   const questions = await buildInterview({ person, failures, knowledge });
   await updateRun(employeeId, run.id, { interview: questions });
-  return { runId: run.id, questions };
+  return { runId: run.id, questions, answersPage: await answersPageFor(employeeId) };
 });
 
 define('draftKnowledge', async ({ employeeId, question, answer, relatedTickets = [] }) => {
@@ -179,7 +186,8 @@ define('draftKnowledge', async ({ employeeId, question, answer, relatedTickets =
 define('saveKnowledge', async ({ employeeId, entry }) => saveKnowledge(employeeId, entry, 'interview'));
 
 define('resetEmployee', async ({ employeeId }) => {
-  await restorePage(employeeId);
+  // The demo page always goes back to the original demo handover doc.
+  await restorePage(employeeId, employeeId === DEMO_ID ? HANDOVER_HTML.trim() : undefined);
   await clearEmployee(employeeId);
   return true;
 });

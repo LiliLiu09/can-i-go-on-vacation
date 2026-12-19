@@ -163,6 +163,7 @@ export async function mockInvoke(name, p) {
         });
       return ok({
         runId: run?.id,
+        answersPage: { url: '/spaces/VACSIM/pages/2' },
         questions: Object.entries(gaps).map(([gap, keys], i) => ({
           id: `q${i}`,
           gap,

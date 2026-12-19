@@ -37,11 +37,11 @@ export async function confluence(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function getPage(pageId) {
+export async function getPage(pageId) {
   return confluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
 }
 
-async function putPage(page, body, message) {
+export async function putPage(page, body, message) {
   return confluence(route`/wiki/api/v2/pages/${page.id}`, {
     method: 'PUT',
     body: JSON.stringify({
@@ -141,12 +141,13 @@ export async function saveKnowledge(employeeId, entry, source = 'interview') {
 }
 
 /** Restore the Confluence page to how it was before the app added knowledge. */
-export async function restorePage(employeeId) {
+export async function restorePage(employeeId, originalBody) {
   const profile = await getProfile(employeeId);
-  if (!profile.pageId || profile.pageBackup == null) return;
+  const body = originalBody ?? profile.pageBackup;
+  if (!profile.pageId || body == null) return;
   try {
     const page = await getPage(profile.pageId);
-    await putPage(page, profile.pageBackup, 'Vacation Simulator: reset');
+    await putPage(page, body, 'Vacation Simulator: reset');
   } catch (e) {
     console.warn(`Could not restore Confluence page: ${e.message}`);
   }

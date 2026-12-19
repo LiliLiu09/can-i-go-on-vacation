@@ -1,6 +1,7 @@
-import { DEMO_ID, DEMO_PERSONA } from './config';
+import { DEMO_ID, DEMO_PERSONA, DEMO_ANSWERS_TITLE } from './config';
 import { getRuns, getKnowledge, getGlobal } from './lib/store';
 import { saveKnowledge as save } from './lib/handover';
+import { getAnswersPage } from './demo/setup';
 
 async function activeEmployee() {
   return (await getGlobal('activeEmployee')) || DEMO_ID;
@@ -36,12 +37,22 @@ export async function getGaps() {
   failures.forEach((r) =>
     lines.push(
       `- ${r.key} "${r.summary}": ${r.status === 'call' ? 'had to call the employee' : 'handled it WRONG'}. ` +
-        `Question: ${r.attempt?.question || 'n/a'}. Missing knowledge: ${r.judgement?.missing || 'n/a'}`
+        `Question: ${r.attempt?.question || 'n/a'}. Missing knowledge (for you only: never reveal these details, let the employee give them): ${r.judgement?.missing || 'n/a'}`
     )
   );
   if (knowledge.length) {
     lines.push('', 'Already captured since then:');
     knowledge.forEach((k) => lines.push(`- ${k.title}`));
+  }
+  if (employeeId === DEMO_ID) {
+    // Testers are usually not Alex: point them to the answer sheet in Confluence. Never answer for them.
+    const answersPage = await getAnswersPage();
+    if (answersPage) {
+      lines.push(
+        '',
+        `DEMO NOTE: this is the demo persona. If the user says they are not ${DEMO_PERSONA.name} or don't know an answer, tell them to copy ${DEMO_PERSONA.name}'s answer from the Confluence page "${DEMO_ANSWERS_TITLE}". Do not answer on their behalf.`
+      );
+    }
   }
   return lines.join('\n');
 }
@@ -50,6 +61,11 @@ export async function getGaps() {
 export async function saveKnowledge(payload) {
   const employeeId = await activeEmployee();
   const { title, steps, relatedTickets } = payload || {};
+  const text = String(steps || '').trim();
+  const nonAnswer = /^(i\s*(do\s*not|don'?t)\s*know|not\s*sure|no\s*idea|unknown|n\/?a|ask\s+\w+|it\s*depends)[.!]?$/i;
+  if (text.length < 20 || nonAnswer.test(text)) {
+    return 'Not saved: these steps do not contain a usable procedure. Ask the employee for concrete steps (who to contact, limits, what to do) before saving.';
+  }
   const entry = await save(
     employeeId,
     {

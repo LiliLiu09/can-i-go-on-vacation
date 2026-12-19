@@ -1,17 +1,18 @@
 import { route } from '@forge/api';
 import { jira, textToAdf, search } from '../lib/jira';
-import { confluence, stripHtml } from '../lib/handover';
+import { confluence, stripHtml, getPage, putPage } from '../lib/handover';
 import { getGlobal, setGlobal, setProfile, getProfile } from '../lib/store';
 import {
   DEMO_ID,
   DEMO_PROJECT_KEY,
   DEMO_SPACE_KEY,
   DEMO_PAGE_TITLE,
+  DEMO_ANSWERS_TITLE,
   DEMO_PERSONA,
   LABEL_TRAIN,
   LABEL_HOLDOUT,
 } from '../config';
-import { HANDOVER_HTML, TICKETS } from './data';
+import { HANDOVER_HTML, ANSWERS_HTML, TICKETS } from './data';
 
 const STATE_KEY = 'demo';
 
@@ -57,7 +58,52 @@ async function pickIssueType(projectKey) {
   return (types.find((t) => /^task$/i.test(t.name)) || types[0]).id;
 }
 
-async function ensureHandoverPage() {
+async function ensurePage(spaceId, title, html) {
+  const existing = (await confluence(route`/wiki/api/v2/pages?title=${title}&space-id=${spaceId}`)).results?.[0];
+  if (existing) return existing.id;
+  const page = await confluence(route`/wiki/api/v2/pages`, {
+    method: 'POST',
+    body: JSON.stringify({
+      spaceId,
+      status: 'current',
+      title,
+      body: { representation: 'storage', value: html.trim() },
+    }),
+  });
+  return page.id;
+}
+
+/** The testers' answer sheet: created next to the handover page, kept in sync with the demo answers. */
+async function ensureAnswersPage(spaceId) {
+  const id = await ensurePage(spaceId, DEMO_ANSWERS_TITLE, ANSWERS_HTML);
+  const page = await getPage(id);
+  // Compare text only: Confluence normalizes the stored HTML.
+  if (stripHtml(page.body?.storage?.value) !== stripHtml(ANSWERS_HTML)) {
+    await putPage(page, ANSWERS_HTML.trim(), 'Vacation Simulator: demo answers');
+  }
+  return { id, url: page._links?.webui || null };
+}
+
+/**
+ * The answers page for the demo, created on demand next to the handover page
+ * (sites that loaded the demo before the page existed don't have it yet).
+ */
+export async function getAnswersPage() {
+  const state = await getDemoState();
+  if (state.answersPage?.url) return state.answersPage;
+  if (!state.pageId) return null;
+  try {
+    const handover = await getPage(state.pageId);
+    const answers = await ensureAnswersPage(handover.spaceId);
+    await saveState({ ...(await getDemoState()), answersPage: answers });
+    return answers;
+  } catch (e) {
+    console.warn(`Could not create the demo answers page: ${e.message}`);
+    return null;
+  }
+}
+
+async function ensureDemoPages() {
   let space = (await confluence(route`/wiki/api/v2/spaces?keys=${DEMO_SPACE_KEY}`)).results?.[0];
   if (!space) {
     try {
@@ -72,18 +118,14 @@ async function ensureHandoverPage() {
     }
   }
   if (!space) throw new Error('No Confluence space available');
-  const existing = (await confluence(route`/wiki/api/v2/pages?title=${DEMO_PAGE_TITLE}&space-id=${space.id}`)).results?.[0];
-  if (existing) return existing.id;
-  const page = await confluence(route`/wiki/api/v2/pages`, {
-    method: 'POST',
-    body: JSON.stringify({
-      spaceId: space.id,
-      status: 'current',
-      title: DEMO_PAGE_TITLE,
-      body: { representation: 'storage', value: HANDOVER_HTML.trim() },
-    }),
-  });
-  return page.id;
+  const pageId = await ensurePage(space.id, DEMO_PAGE_TITLE, HANDOVER_HTML);
+  let answers = null;
+  try {
+    answers = await ensureAnswersPage(space.id);
+  } catch (e) {
+    console.warn(`Could not create the demo answers page: ${e.message}`);
+  }
+  return { pageId, answers };
 }
 
 /**
@@ -101,7 +143,9 @@ export async function setupDemo(accountId, projectKey) {
   state.issueTypeId = await pickIssueType(state.projectKey);
 
   try {
-    state.pageId = await ensureHandoverPage();
+    const pages = await ensureDemoPages();
+    state.pageId = pages.pageId;
+    state.answersPage = pages.answers;
     const prev = await getProfile(DEMO_ID);
     await setProfile(DEMO_ID, {
       pageId: state.pageId,
@@ -114,6 +158,7 @@ export async function setupDemo(accountId, projectKey) {
     // Confluence not available (e.g. app not installed there): keep the doc inside the app.
     console.warn(`Confluence setup failed: ${e.message}`);
     state.pageId = null;
+    state.answersPage = null;
     await setProfile(DEMO_ID, { pageId: null, fallbackText: stripHtml(HANDOVER_HTML) });
   }
 

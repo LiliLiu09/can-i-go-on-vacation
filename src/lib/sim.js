@@ -117,6 +117,11 @@ export async function buildInterview({ person, failures, knowledge }) {
 Below are tickets their stand-in could not handle correctly, with the missing knowledge for each.
 Group them by underlying rule and write at most 5 interview questions, most impactful first.
 Each question must be concrete and answerable in 1-3 sentences ("What should happen when…? Who…? Up to what amount…?").
+The "missing" notes were inferred from ${person.name}'s own past work. Use them only to choose WHAT to ask:
+never put the answer into the question. No names of people or channels, no amounts, limits, percentages,
+deadlines or tool names from those notes. ${person.name} must supply all of that.
+Good: "Up to what discount can your stand-in approve alone, who approves anything above that, and how do they ask?"
+Bad: "Can your stand-in approve up to 10%, and should they ask Mark in #pricing-approvals above 15%?"
 Skip topics already covered by KNOWN KNOWLEDGE.
 
 Reply with JSON only:
@@ -143,16 +148,22 @@ export async function draftKnowledge({ person, question, answer, tickets }) {
   const system = `Turn ${person.name}'s answer into a short, reusable section for their handover doc.
 Write it for a stand-in who has never done this before: conditions, who to contact, limits, exact steps.
 Use ONLY facts from the answer. Do not invent names, numbers or tools. Keep ${person.name}'s terminology.
+Never fill gaps from the question or the ticket titles: if a step is not in the answer, leave it out.
 
-Reply with JSON only:
+If the answer gives no usable instruction (e.g. "I don't know", "not sure", "ask someone", "it depends",
+off-topic or empty), do NOT write a section. Reply with
+{ "insufficient": true, "reason": "what is missing, max 15 words" }
+
+Otherwise reply with JSON only:
 { "title": "procedure title, max 8 words", "steps": ["imperative step", "..."] }
-2-7 steps; use "If … then …" steps for branches.`;
+1-7 steps; use "If … then …" steps for branches.`;
   const user = `QUESTION: ${question}
 ANSWER FROM ${person.name.toUpperCase()}: ${answer}
 RELATED TICKETS: ${tickets.map((t) => `${t.key} ${t.summary}`).join('; ') || 'n/a'}`;
   const { data } = await askJson(system, user, 800);
-  return {
-    title: String(data.title || question).slice(0, 120),
-    steps: (Array.isArray(data.steps) ? data.steps : [answer]).map(String),
-  };
+  const steps = Array.isArray(data.steps) ? data.steps.map(String).filter((s) => s.trim()) : [];
+  if (data.insufficient || !steps.length) {
+    return { insufficient: true, reason: String(data.reason || 'The answer does not say what to do.') };
+  }
+  return { title: String(data.title || question).slice(0, 120), steps };
 }

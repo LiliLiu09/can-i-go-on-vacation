@@ -44,6 +44,40 @@ export const HANDOVER_HTML = `
 </ul>
 `;
 
+// Alex's answers for each knowledge gap, offered in the demo so testers can role-play Alex.
+export const DEMO_ANSWERS = {
+  address:
+    "That goes to the warehouse, not customer service. If the carrier hasn't picked the parcel up yet, message Lin in the warehouse to void the label and regenerate it with the new address, then confirm with the customer. Carrier pickup is at 4pm, so the cut-off is 3:30pm – after that, treat it as already picked up. If it's already picked up, ask Priya (logistics coordinator) to file a carrier intercept/redirect. The intercept fee is $15: regular customers pay it, so tell them first and get their OK; for VIP customers we waive it.",
+  discount:
+    'The old "20% for bulk orders" rule in the doc is outdated – ignore it. Bulk orders follow the same rules as everything else. Anyone can approve up to 10%, and up to 15% for Gold VIP customers. Anything above 15% needs Mark, our Sales Director: post the request in #pricing-approvals with the order value and reorder potential. Once approved, create a customer-specific discount code in OMS > Promotions and send it to the customer.',
+  damage:
+    'Ask the warehouse to photograph the damage before anything is moved. Move the damaged units to the QUARANTINE location in OMS so they can\'t be sold. File a damage claim in the Supplier Portal within 72 hours of delivery with the photos – after 72 hours suppliers reject claims. Then email Tom in purchasing with the PO number and damaged quantity so he can decide whether to reorder.',
+  refund:
+    'You can refund up to $500 yourself in OMS. Anything over $500 needs finance approval: raise a "Finance Approval" request in the Finance service desk with the order number, amount and reason, and don\'t refund until it\'s approved. If the order hasn\'t shipped, cancel it in OMS before picking so no return is needed. After approval, refund to the original payment method only and let the customer know.',
+  customs:
+    'Customs holds go to Priya – she has the broker account and our commercial invoice templates. Send her the order number; she uploads the commercial invoice to the broker and it usually clears in about 2 days. Tell the customer our international orders are DDP, so duties are prepaid and they owe nothing.',
+};
+
+const ANSWER_TOPICS = [
+  ['address', 'Address change after the shipping label exists'],
+  ['discount', 'Discount requests and approval limits'],
+  ['damage', 'Damaged deliveries from a supplier'],
+  ['refund', 'Large refunds'],
+  ['customs', 'International orders held at customs'],
+];
+
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// Confluence page for testers: they role-play Alex and copy answers from here into the interview.
+export const ANSWERS_HTML = `
+<p><strong>🎭 For judges and testers: you play Alex Chen.</strong></p>
+<p>In <strong>🎓 Teach AI</strong> (or in Rovo Chat with the Handover Interviewer), the app asks the questions only Alex
+can answer. You aren't Alex, so pretend you are: find the topic below that matches each question and copy Alex's
+answer into the answer box. The questions are written by AI, so match them by topic, not by exact wording.</p>
+<p><em>This page is not part of the handover doc. The AI stand-in never reads it.</em></p>
+${ANSWER_TOPICS.map(([gap, title]) => `<h2>${title}</h2>\n<p>${esc(DEMO_ANSWERS[gap])}</p>`).join('\n')}
+`;
+
 export const TICKETS = [
   // ---- Training set: 4 covered by the doc, 6 need tacit knowledge ----
   {
@@ -165,4 +199,11 @@ export const TICKETS = [
     resolution:
       'Customs holds go to Priya – she has the broker account with our commercial invoice templates. Sent her the order number; she uploaded the commercial invoice to the broker and it cleared in 2 days. Told the customer duties are prepaid (DDP) so she owes nothing.',
   },
+];
+
+// Which knowledge gap each ticket (by index in TICKETS) depends on; null = covered by the doc.
+export const GAP_BY_INDEX = [
+  null, null, null, null,
+  'address', 'address', 'discount', 'damage', 'refund', 'discount',
+  'address', 'discount', 'damage', 'refund', 'customs',
 ];

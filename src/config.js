@@ -17,6 +17,8 @@ export const LABEL_HOLDOUT = 'vac-sim-holdout';
 export const DEMO_PROJECT_KEY = 'VACSIM';
 export const DEMO_SPACE_KEY = 'VACSIM';
 export const DEMO_PAGE_TITLE = 'Alex Chen – Operations Handover';
+// Answer sheet for testers role-playing Alex. Never read by the stand-in.
+export const DEMO_ANSWERS_TITLE = "Demo: Alex Chen's Interview Answers (for testers)";
 
 // How many tickets a real employee's simulation replays.
 export const TRAIN_SIZE = 10;
