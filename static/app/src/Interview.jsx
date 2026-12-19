@@ -153,7 +153,10 @@ export default function Interview({ employeeId, person, onRunAgain }) {
         <span className="big">💬</span>
         <div>
           <b>Prefer to talk it through?</b> Open <b>Rovo Chat</b> and pick the <b>Handover Interviewer</b> agent — it asks the same
-          questions one by one and saves your answers to the same handover doc.
+          questions one by one and saves your answers to the same handover doc.{' '}
+          <span className="muted">
+            (Needs a site with Rovo. Without Rovo, use the questions below — they save to the same doc.)
+          </span>
         </div>
       </div>
 

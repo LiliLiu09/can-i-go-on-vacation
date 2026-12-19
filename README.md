@@ -52,8 +52,9 @@ Everything runs on Atlassian, with no external egress.
 6. Click **🔁 Run again**, then **🎲 Unseen tickets**. One unseen ticket (a customs hold) is deliberately never
    covered, which shows that the drill catches new gaps too.
 7. Optional: in Rovo Chat, open the **Handover Interviewer** agent and ask "What would my team get stuck on while I'm
-   on vacation?" Answer with the same answers from the Confluence answers page. Rovo requires a site with Rovo enabled, so it isn't
-   available on free developer sites.
+   on vacation?" Answer with the same answers from the Confluence answers page. Rovo requires a site with Rovo
+   enabled, so the agent doesn't appear on free developer sites. Everything else in the app works the same without it,
+   and the agent is shown in the demo video.
 
 To try it with real people, select anyone from the list on the left. The app uses their most recent resolved tickets
 that have comments. You can also link their handover page with **Link a page**.
