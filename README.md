@@ -1,6 +1,8 @@
 # 🏝️ Can I Go On Vacation?
 
 **A fire drill for the knowledge only you have.**
+
+▶️ **Demo video:** https://youtu.be/6BwAijX3-LU
 If you disappeared for two weeks, would your team survive?
 
 Before you go on vacation, an AI stand-in replays your real past Jira tickets using **only your handover doc**.
