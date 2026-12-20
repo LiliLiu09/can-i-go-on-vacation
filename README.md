@@ -88,10 +88,6 @@ isn't installed on your site. Match each interview question by topic.
 **International orders held at customs**
 
 > Customs holds go to Priya – she has the broker account and our commercial invoice templates. Send her the order number; she uploads the commercial invoice to the broker and it usually clears in about 2 days. Tell the customer our international orders are DDP, so duties are prepaid and they owe nothing.
-(node:27332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///d:/%E9%BB%91%E5%AE%A2%E6%9D%BE2026/src/demo/data.js is not specified and it doesn't parse as CommonJS.
-Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to d:\黑客松2026\package.json.
-(Use `node --trace-warnings ...` to show where the warning was created)
 
 ## Development
 
