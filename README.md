@@ -3,6 +3,7 @@
 **A fire drill for the knowledge only you have.**
 
 ▶️ **Demo video:** https://youtu.be/6BwAijX3-LU
+
 If you disappeared for two weeks, would your team survive?
 
 Before you go on vacation, an AI stand-in replays your real past Jira tickets using **only your handover doc**.
@@ -15,7 +16,7 @@ Confluence, and the next drill shows how far your readiness has improved.
 2. **Start Vacation.** The app picks the person's past resolved tickets. For each one, the AI stand-in sees only the
    ticket description and the handover doc. It either solves the ticket, gets blocked and has to ask (📞), or
    confidently does the wrong thing (💥).
-3. **Judge.** A second model compares the stand-in's attempt with what the person actually did (their comments on
+3. **Grade.** A second model (the AI grader) compares the stand-in's attempt with what the person actually did (their comments on
    the ticket). The stand-in never sees those comments.
 4. **Teach AI.** Failures are grouped into a short interview. You answer in plain words, and the AI drafts a handover
    section. After you approve it, the section is appended to the Confluence handover page. You can also do the
@@ -37,7 +38,7 @@ Everything runs on Atlassian, with no external egress.
 
 ## Install & try it (judges)
 
-1. Open the installation link, pick your site and make sure **both Jira and Confluence** are ticked. If Confluence
+1. Open the **[installation link](https://developer.atlassian.com/console/install/8043bd76-d555-4f74-aa7a-52da36fcd190?signature=AYABeCOiD9kyutzpBc9lV3IkXBwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBmQZeqYOkuO%2FtKc8DFc8%2BVAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDIKZOxZh8OVHsF0x7QIBEIA7lDGnWkwN6fjkpcQWKR3fkLaScEkacUXFUCGYVD3vKdSv3yyAzMUZmDdyVHSH%2FTTGbfKWYxY5QGLvZScAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgHN4mTsr2XE65xSf5l0CNCVAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMh2ShN1rT2piTInA2AgEQgDuDE4C4j%2FA8XtLrNiIeAtXQLgr33r36LylYozsq1lY%2BwzsPZKJGNgf5fxJeERirDquAozivaCqXwDhEJQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAStEQ%2F815onCW%2BKmiMBChCAAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwUFg9b5fgrqtvuLUACARCAO1fDoI8LIwSMr4SnkTDOQjM%2FQj0a4i%2BTUXSAMvqqAlXAig7PWJw%2B5cRjyknc8lBbJ0KCCQ3%2BgjXNl88VAgAAAAAMAAAQAAAAAAAAAAAAAAAAAKNFCmS4RFgtEf7Va6pmeV3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIIPthogVNUOQP9Mntu2xUfDxo1Vhyiykv%2B%2BPrhPYTYNhHn2oeXBJkD8Ag8MqsKOAfyTU75ePTXTXpx%2BtVyzdCif%2Bk%3D&product=jira&product=confluence)**, pick your site and make sure **both Jira and Confluence** are ticked. If Confluence
    shows "Installation failed", wait a minute and open the link again to retry it. Without Confluence the app still
    works, but it keeps the handover doc inside the app.
 2. In Jira, open **Apps → Can I Go On Vacation?** If the Apps menu is hidden, go to
